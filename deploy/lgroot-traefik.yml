@@ -21,6 +21,8 @@ http:
       headers:
         stsSeconds: 31536000
         stsIncludeSubdomains: true
-        frameDeny: true
+        # SAMEORIGIN statt DENY: die Exploit-Seiten duerfen sich selbst nicht aussperren,
+        # falls der Flow die Seite in einem Iframe derselben Herkunft braucht.
+        customFrameOptionsValue: "SAMEORIGIN"
         contentTypeNosniff: true
         referrerPolicy: "same-origin"
