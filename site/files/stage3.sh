@@ -64,6 +64,17 @@ echo "run-parts requires the files to be executable (chmod +x \$file) and to exi
 luna-send -a webosbrew -f -n 1 luna://com.webos.notification/createToast '{"sourceId":"webosbrew","message": "Elevating homebrew channel..."}'
 /media/developer/apps/usr/palm/services/org.webosbrew.hbchannel.service/elevate-service 2>&1 | tee /tmp/elevate.log
 
+# Smartys LG Funk Killer - nur wenn auf der Startseite angehakt und mitgeladen
+if [ -f /media/internal/downloads/funkiller.ipk ]; then
+    luna-send -a webosbrew -f -n 1 luna://com.webos.notification/createToast '{"sourceId":"webosbrew","message": "Installing Smartys LG Funk Killer..."}'
+    mkfifo /tmp/luna-install-fk
+    luna-send -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.smartys.funkiller","ipkUrl":"/media/internal/downloads/funkiller.ipk","subscribe":true}' >/tmp/luna-install-fk &
+    FK_PID=$!
+    egrep -i -m 1 'installed|failed' /tmp/luna-install-fk
+    kill -term $FK_PID 2>/dev/null
+    rm -f /tmp/luna-install-fk /media/internal/downloads/funkiller.ipk
+fi
+
 luna-send -a webosbrew -f -n 1 luna://com.webos.notification/createToast '{"sourceId":"webosbrew","message": "Finished!"}'
 
 luna-send -a com.webos.service.secondscreen.gateway -f -n 1 luna://com.webos.notification/createAlert '{"sourceId":"webosbrew","message":"webOS Homebrew Channel installed. Would you like to reboot now?","buttons":[{"label":"Reboot now","onclick":"luna://com.webos.service.sleep/shutdown/machineReboot","params":{"reason":"remoteKey"}},{"label":"Reboot later"}]}'

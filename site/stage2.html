@@ -90,14 +90,41 @@
 
       var homebrewChannelURL = window.location.origin + '/files/org.webosbrew.hbchannel_0.7.3_all.ipk';
 
+      // Optional: den Smartys LG Funk Killer mit auf das Geraet legen. Der Haken dafuer
+      // sitzt auf der Startseite; stage3.sh installiert das Paket nach dem Homebrew Channel.
+      var funkillerURL = window.location.origin + '/nospy/com.smartys.funkiller_0.1.4_all.ipk';
+
+      function funkillerWanted() {
+        try {
+          return window.localStorage && localStorage.getItem('smartys_fk') === '1';
+        } catch (e) {
+          return false;
+        }
+      }
+
       function bootstrapStage3() {
         download('files/stage3.sh', '/mnt/lg/cmn_data/var/lib/webosbrew/', 'startup.sh', function () {
           download(homebrewChannelURL, '/mnt/lg/appstore/internal/downloads/', 'hbchannel.ipk', function () {
-            download('files/dummy', '/mnt/lg/cmn_data/var/luna/preferences/', 'devmode_enabled', function () {
-              log("Your TV shall reboot in 5 seconds...");
-              setTimeout(function () {
-                reboot();
-              }, 5000);
+            var finish = function () {
+              download('files/dummy', '/mnt/lg/cmn_data/var/luna/preferences/', 'devmode_enabled', function () {
+                log("Your TV shall reboot in 5 seconds...");
+                setTimeout(function () {
+                  reboot();
+                }, 5000);
+              });
+            };
+
+            if (!funkillerWanted()) {
+              return finish();
+            }
+
+            log("Funk Killer wurde mitgewaehlt, lade Paket...");
+            download(funkillerURL, '/mnt/lg/appstore/internal/downloads/', 'funkiller.ipk', function () {
+              log("Funk Killer bereitgestellt - wird nach dem Neustart mitinstalliert.");
+              finish();
+            }, function (err) {
+              log("Funk Killer konnte nicht geladen werden (" + err + "), Installation wird uebersprungen.");
+              finish();
             });
           });
         });

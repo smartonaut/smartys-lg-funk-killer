@@ -59,13 +59,20 @@
     <label><input type="checkbox" id="ok" onclick="toggle()">
       Ich habe die Risiken gelesen und roote meinen eigenen Fernseher auf eigenes Risiko.
       Eine Haftung für Schäden am Gerät wird nicht übernommen.</label>
+    <label style="display:block;margin-top:14px"><input type="checkbox" id="fk" checked>
+      <b>Smartys LG Funk Killer gleich mit installieren</b> — die App, die nach dem Rooten Werbung,
+      Szenen-Erkennung (ACR) und Telemetrie am Gerät abschaltet. Kostet nichts, lässt sich jederzeit
+      wieder löschen.</label>
     <a class="btn off" href="#" id="go" onclick="return start();">Weiter zur Geräteprüfung</a>
   </div>
 
   <h2>Was hier übertragen wird</h2>
   <p>Nur die Programmdateien des Open-Source-Projekts <b>RootMyTV</b>: die Exploit-Seiten und das
-  Installationspaket des Homebrew Channel. Keine Apps, keine Streams, keine Zugangsdaten, keine Anleitung
+  Installationspaket des Homebrew Channel. Keine Streams, keine Zugangsdaten, keine Anleitung
   zum Umgehen von Kopierschutz.</p>
+  <p>Ist der Haken für den <b>Funk Killer</b> gesetzt, kommt zusätzlich dessen Installationspaket
+  (ca. 33 KB) mit auf das Gerät und wird beim selben Neustart eingerichtet. Ohne Haken bleibt es beim
+  reinen Homebrew Channel — du kannst die App jederzeit später installieren.</p>
 
   <h2 id="fallback">Wenn der Browser-Weg nicht läuft: manifestbro / flipperbro</h2>
   <p>Bei manchen Firmwares ist die Lücke im Browser zu. Dann geht es über das Werkzeug von
@@ -170,6 +177,10 @@ function start(){
     alert('Bitte zuerst die Risiken bestätigen.');
     return false;
   }
+  try {
+    var fk = document.getElementById('fk');
+    localStorage.setItem('smartys_fk', (fk && fk.checked) ? '1' : '0');
+  } catch (e) {}
   window.location.href = 'check.html';
   return false;
 }
