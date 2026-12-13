@@ -122,6 +122,28 @@
   <p>Die Exploit-Dateien sind unverändert übernommen; eigen ist nur diese Startseite und die lokal
   ausgelieferte Schrift. Wer sich bedanken will, tut das bitte bei den Projekten oben — dort geht der Dank hin.</p>
 
+  <h2>Danach: die perfekte Erweiterung — Smartys LG Funk Killer</h2>
+  <p>Gerootet ist die halbe Sache. Der Fernseher funkt aber weiter nach Hause: Werbe-IDs,
+  Szenen-Erkennung (ACR), Nutzungs-Telemetrie. Der <b>Funk Killer</b> legt den Riegel davor —
+  direkt auf dem Gerät, ohne extra Rechner, Pi-hole oder Router-Regel.</p>
+
+  <p>Die App läuft auf dem gerooteten TV, zeigt dir den Zustand und schaltet die Blockade mit einem
+  Tastendruck an oder aus. Sie legt <b>699 Domains</b> in <code>/etc/hosts</code> still — LG-Werbung,
+  ACR-Dienste, Telemetrie — und setzt sie über einen Boot-Hook nach jedem Neustart wieder.
+  Gegenprobe in der App: normale Seiten bleiben erreichbar.</p>
+
+  <div class="go">
+    <p><b>Installation:</b> IPK herunterladen, im <b>Homebrew Channel</b> auf „App installieren"
+    gehen und die Datei auswählen. Danach liegt der Funk Killer im Launcher.</p>
+    <p><a class="btn" href="nospy/com.smartys.funkiller_0.1.4_all.ipk">Funk Killer herunterladen (33 KB)</a></p>
+    <p class="sub">Quellcode, Skripte und Domain-Liste offen auf GitHub:
+    <a href="https://github.com/smartonaut/smartys-lg-funk-killer">github.com/smartonaut/smartys-lg-funk-killer</a></p>
+  </div>
+
+  <p>Kein Ersatz für Vorsicht: Die Blockade greift nur bei Namen, die der TV auflösen will.
+  Schaltet sie ab, was du nicht brauchst — und wenn eine App danach streikt, ist der Schalter
+  in der App der erste Weg zurück.</p>
+
   <footer>
     <b>Dank an Adam Slatinský</b> für manifestbro und flipperbro —
     <a href="https://github.com/slatinsky">github.com/slatinsky</a><br>
