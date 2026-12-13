@@ -5,6 +5,10 @@ Werbung, ACR-/Szenen-Erkennung, Telemetrie und die LG-Backends.
 
 Projektordner: `~/Gewerbe/lg-root` · Chat-Projekt: „Smartys LG Funk Killer" (`p_dcd90cb9`)
 
+**Seiten:** [Rooten im TV-Browser](https://rootmylg.smartys.tech/) ·
+[Anleitung webOS 4–11.2](https://rootmylg.smartys.tech/lg-fernseher-rooten.html) ·
+[Werbung, ACR und Telemetrie abschalten](https://rootmylg.smartys.tech/werbung-abschalten.html)
+
 ## Was hier liegt
 
 | Ordner | Inhalt |
