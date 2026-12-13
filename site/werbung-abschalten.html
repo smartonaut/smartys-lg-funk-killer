@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG TV Werbung abschalten — Werbe-IDs, ACR und Telemetrie stoppen</title>
+<meta name="description" content="Wie ein LG-Fernseher nach Hause funkt: Werbe-IDs, Szenen-Erkennung (ACR) und Telemetrie. Drei Wege, das abzuschalten — DNS-Filter im Netzwerk, hosts-Blockade am Gerät und die App Funk Killer für gerootete webOS-TVs.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://rootmylg.smartys.tech/werbung-abschalten.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LG TV Werbung abschalten — Werbe-IDs, ACR und Telemetrie stoppen">
+<meta property="og:description" content="Drei Wege gegen die Datenfunk-Strecken eines LG-Fernsehers: DNS-Filter, hosts-Blockade am Gerät, oder die App Funk Killer auf einem gerooteten webOS-TV.">
+<meta property="og:url" content="https://rootmylg.smartys.tech/werbung-abschalten.html">
+<meta property="og:locale" content="de_DE">
+<style>
+  body{background:#0d0f13;color:#e6e8ea;font-family:Helvetica,Arial,sans-serif;margin:0;padding:0}
+  .box{max-width:900px;margin:0 auto;padding:26px 22px 60px}
+  h1{font-size:30px;margin:0 0 6px;color:#fff}
+  h2{font-size:22px;margin:26px 0 8px;color:#8fc4ff}
+  h3{font-size:19px;margin:18px 0 6px;color:#cfe0ff}
+  p,li,td,th{font-size:18px;line-height:1.55}
+  .sub{color:#9aa3ad;margin:0 0 18px}
+  .warn{background:#241d10;border:1px solid #5a4416;padding:14px 16px;margin:18px 0}
+  .warn h2{color:#ffb454;margin-top:0}
+  .go{background:#12365c;border:1px solid #2f6ea8;padding:18px;margin:22px 0}
+  .btn{display:inline-block;background:#2f8fe0;color:#04121f;font-weight:bold;font-size:20px;
+       padding:16px 28px;text-decoration:none;border:0;border-radius:6px}
+  .btn.alt{background:#2a2f36;color:#c9d1d9}
+  a{color:#6fb6ff}
+  code{background:#1b1f26;padding:1px 5px;border-radius:3px;font-size:16px}
+  table{width:100%;border-collapse:collapse;margin:14px 0}
+  td,th{border-bottom:1px solid #232830;padding:8px 6px;text-align:left;vertical-align:top}
+  th{color:#9aa3ad;font-weight:normal;font-size:16px}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid #232830;color:#9aa3ad;font-size:15px}
+</style>
+</head>
+<body>
+<div class="box">
+
+  <h1>LG-Fernseher: Werbung, ACR und Telemetrie abschalten</h1>
+  <p class="sub">Was ein LG-TV nach Hause schickt, wie man es stoppt — und was davon nur mit Root geht.</p>
+
+  <h2>Was da tatsächlich rausgeht</h2>
+  <p>Ein LG-Fernseher mit webOS ist kein reines Anzeigegerät. Er hat eine eigene Werbe-Kennung, erkennt
+  über <b>ACR</b> (Automatic Content Recognition) Bildinhalte, um daraus Sender- und Werbedaten zu bauen,
+  und er sendet Betriebs- und Nutzungsdaten an LG-Server. Beim Betrieb ohne Filter sind das mehrere
+  hundert Verbindungen am Tag, verteilt auf Werbe-, Mess- und Update-Endpunkte.</p>
+
+  <p>Beispiele für Namen, die dabei regelmäßig auftauchen (alle in der Blockliste des Funk Killers):</p>
+  <ul>
+    <li><code>ad.lgsmartad.com</code> — Werbe-Auslieferung</li>
+    <li><code>lgads.adsmeasurement.com</code> — Messung der Werbewirkung</li>
+    <li><code>ae-ad-lgsmartad-com.aws-prd.net</code> — Werbe-Backend in der Amazon-Cloud</li>
+    <li><code>alphonso.tv</code> — ACR-Szenenerkennung</li>
+    <li><code>ngfts.lge.com</code>, <code>us.lgtvsdp.com</code> — LG-Backends für Service und Updates</li>
+  </ul>
+
+  <div class="go">
+    <p><b>Nachgemessen, nicht behauptet:</b> Auf einem gerooteten LG mit der Blockade aus diesem Projekt
+    antworten die Werbe- und ACR-Namen mit <code>0.0.0.0</code> — sie sind tot. Die LG-Backends
+    <code>us.lgtvsdp.com</code> und <code>ngfts.lge.com</code> antworten dagegen weiterhin, weil
+    <code>/etc/hosts</code> keine Wildcards kennt. Daran arbeiten wir offen; der Stand steht im
+    <a href="https://github.com/smartonaut/smartys-lg-funk-killer">Quellcode-Repository</a>.</p>
+  </div>
+
+  <h2>Drei Wege, und was sie können</h2>
+
+  <table>
+    <tr><th>Weg</th><th>Wirkt auf</th><th>Grenzen</th></tr>
+    <tr>
+      <td><b>1. DNS-Filter im Netzwerk</b><br>(Pi-hole, AdGuard Home, Router)</td>
+      <td>alle Geräte im Netz, ohne Eingriff am TV</td>
+      <td>Wildcards nur mit echtem Resolver; der TV umgeht nichts, aber andere Geräte auch gefiltert;
+          bei DNS-over-HTTPS im TV wirkungslos</td>
+    </tr>
+    <tr>
+      <td><b>2. Blockade am Gerät</b><br>(<code>/etc/hosts</code>, Root nötig)</td>
+      <td>nur diesen Fernseher; überlebt Neustarts per Boot-Hook</td>
+      <td>nur exakte Namen, keine Wildcards, kein IPv6-Sonderfall; Firmware-Updates gehen mit unter</td>
+    </tr>
+    <tr>
+      <td><b>3. App „Funk Killer"</b><br>(Root + Homebrew Channel)</td>
+      <td>wie 2., aber mit Schalter, Statusanzeige, eigener Liste und Boot-Schutz</td>
+      <td>setzt einen gerooteten webOS-TV voraus</td>
+    </tr>
+  </table>
+
+  <h2>Warum Root dafür nötig ist</h2>
+  <p>Ohne Root kommt man an <code>/etc/hosts</code> nicht heran, und man kann keinen Boot-Hook
+  installieren, der die Blockade nach jedem Neustart neu setzt. Die Werbe-Einstellungen im LG-Menü
+  („Werbe-ID zurücksetzen", „Nutzungsbedingungen") sind eine Einwilligungs-Verwaltung — sie beenden
+  die Verbindungen nicht. Ein Router-Filter ist der bequemste Weg ohne Root, greift aber nur, solange
+  der Fernseher den DNS des Routers fragt.</p>
+
+  <p>Wer Root scheut: Weg 1 ist besser als nichts. Wer den Fernseher wirklich stilllegen will, kommt um
+  Weg 2 oder 3 nicht herum.</p>
+
+  <div class="go">
+    <p><b>Funk Killer:</b> 699 Domains, Schalter an/aus direkt am TV, Boot-Hook, Gegenprobe im Programm.
+    Kostenlos, Quellcode offen.</p>
+    <p>
+      <a class="btn" href="index.html">Zum Rooten (webOS bis 11.2)</a>
+      <a class="btn alt" href="nospy/com.smartys.funkiller_0.1.4_all.ipk">App herunterladen</a>
+    </p>
+  </div>
+
+  <h2>Häufige Fragen</h2>
+
+  <h3>Ist das illegal?</h3>
+  <p>Nein. Du änderst ein Gerät, das dir gehört. Was hier nicht passiert: Kopierschutz umgehen,
+  fremde Inhalte entschlüsseln, Geräte anderer Leute anfassen. Werbe- und Messverbindungen zu blocken
+  ist der gleiche Vorgang wie ein Werbeblocker im Browser.</p>
+
+  <h3>Verliere ich die Garantie?</h3>
+  <p>Kann passieren. LG unterstützt das Rooten nicht, und ein Eingriff am System kann die Garantie
+  berühren. Bei einem Brick — Gerät startet nicht mehr — hilft oft nur der Service. Diese Entscheidung
+  trägt jede Person selbst.</p>
+
+  <h3>Funktionieren Netflix und Prime noch?</h3>
+  <p>Meistens ja, garantiert nicht. DRM-Apps sind empfindlich; nach einem Root können sie ausfallen.
+  Die Blockade selbst fasst keine Streaming-Domains an.</p>
+
+  <h3>Bekomme ich noch Firmware-Updates?</h3>
+  <p>Nein — das ist Absicht. LG schließt mit Updates die Lücken, über die gerootet wird, und ein
+  ungefragtes Update kann den Root entfernen. Wer Updates will, muss den Root dafür aufgeben.</p>
+
+  <h3>Was kostet das?</h3>
+  <p>Nichts. Kein Konto, keine Anmeldung, keine Bezahlung, keine Werbung auf diesen Seiten.</p>
+
+  <h3>Was, wenn eine App danach streikt?</h3>
+  <p>Die App hat einen Schalter: Blockade aus, Neustart der betroffenen App, fertig. Danach kannst du
+  einzelne Namen aus der Liste nehmen.</p>
+
+  <footer>
+    Dateien und Werkzeuge von Dritten, hier nur bereitgestellt:
+    RootMyTV (MIT) · manifestbro (AGPL-3.0) · webOS Homebrew Channel ·
+    <a href="index.html">Startseite</a> ·
+    <a href="https://github.com/smartonaut/smartys-lg-funk-killer">GitHub</a> ·
+    <a href="https://smartys.tech/impressum.html">Impressum</a> ·
+    <a href="https://smartys.tech/datenschutz.html">Datenschutz</a> ·
+    <a href="https://smartys.tech/agb.html">AGB</a>
+  </footer>
+
+</div>
+</body>
+</html>
