@@ -9,6 +9,22 @@ Projektordner: `~/Gewerbe/lg-root` · Chat-Projekt: „Smartys LG Funk Killer" (
 [Anleitung webOS 4–11.2](https://rootmylg.smartys.tech/lg-fernseher-rooten.html) ·
 [Werbung, ACR und Telemetrie abschalten](https://rootmylg.smartys.tech/werbung-abschalten.html)
 
+## Harte Regel: Portal-Link
+
+Jede HTML-Seite unter `rootmylg.smartys.tech` traegt oben eine Leiste
+`<- Smartys Portal` auf `https://smartys.tech/` und unten die Rechts-Links
+(Impressum, Datenschutz, AGB) auf dieselbe Domain. Neue Seiten ohne diesen Link
+gehen nicht live.
+
+Pruefen:
+
+```sh
+sh deploy/check-portal-links.sh          # lokal, site/*.html
+sh deploy/check-portal-links.sh --live   # was wirklich ausgeliefert wird
+```
+
+Exit-Code 1 = Regel verletzt, Deploy abbrechen.
+
 ## Was hier liegt
 
 | Ordner | Inhalt |
