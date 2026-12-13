@@ -1,0 +1,15 @@
+services:
+  lgroot:
+    image: nginx:alpine
+    container_name: lgroot-site
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8119:80"
+    volumes:
+      - ./app:/usr/share/nginx/html:ro
+      - ./default.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/stage1.html"]
+      interval: 30s
+      timeout: 3s
+      retries: 3

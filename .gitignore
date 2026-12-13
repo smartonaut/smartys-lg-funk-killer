@@ -1,0 +1,20 @@
+# AdGuard-Laufzeitdaten und lokale Arbeitsdateien
+adguard/work/
+adguard/conf/
+adguard/*.log
+
+# ComfyUI-Ausgaben (nur die finalen Icons sind eingecheckt)
+funkiller/icongen/
+funkiller/icon-vorschlaege/*_400.png
+
+# Build-Artefakte
+funkiller/*.ipk
+!funkiller/releases/*.ipk
+*.tgz
+*.zip.tmp
+
+# Temporäres
+.funkiller-tmp/
+*.new
+*.orig.tmp
+.DS_Store

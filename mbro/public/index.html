@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG webOS rooten — Homebrew installieren</title>
+<style>
+  body{background:#0d0f13;color:#e6e8ea;font-family:Helvetica,Arial,sans-serif;margin:0}
+  .box{max-width:900px;margin:0 auto;padding:30px 22px 60px}
+  h1{font-size:30px;margin:0 0 8px;color:#fff}
+  h2{font-size:21px;margin:28px 0 8px;color:#8fc4ff}
+  p,li,td,th{font-size:17px;line-height:1.6}
+  .sub{color:#9aa3ad;margin:0 0 20px}
+  .card{background:#151a21;border:1px solid #232830;border-radius:8px;padding:16px 20px;margin:18px 0}
+  .warn{background:#241d10;border-color:#5a4416}
+  .warn h2{color:#ffb454;margin-top:4px}
+  .btn{display:inline-block;background:#2f8fe0;color:#04121f;font-weight:bold;font-size:19px;
+       padding:14px 24px;text-decoration:none;border-radius:6px;margin:6px 10px 6px 0}
+  a{color:#6fb6ff}
+  code{background:#1b1f26;padding:2px 6px;border-radius:3px;font-size:15px}
+  ol{padding-left:22px}
+  table{border-collapse:collapse;width:100%;margin-top:8px}
+  td,th{border-bottom:1px solid #232830;padding:8px 4px;text-align:left}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid #232830;color:#9aa3ad;font-size:15px}
+</style>
+</head>
+<body>
+<div class="box">
+
+  <h1>LG Fernseher rooten</h1>
+  <p class="sub">Installiert den <a href="https://github.com/webosbrew/webos-homebrew-channel">webOS Homebrew Channel</a>
+  auf deinem eigenen Fernseher. Das Werkzeug ist <b>manifestbro</b> (Open Source, AGPL-3.0) —
+  hier gibt es die Dateien, die es sich sonst von GitHub holt, direkt von diesem Server.</p>
+
+  <a class="btn" href="download/manifestbro.zip">manifestbro herunterladen (ZIP)</a>
+  <a class="btn" href="download/manifestbro-source.zip" style="background:#2a2f36;color:#9aa3ad">Quellcode (AGPL-Pflicht)</a>
+
+  <h2>So läuft es ab</h2>
+  <ol>
+    <li>ZIP herunterladen und entpacken.</li>
+    <li><b>Windows:</b> <code>launcher-windows.bat</code> doppelklicken (fragt einmal nach Admin, weil es kurz Port 50000 freigibt).<br>
+        <b>Linux / macOS:</b> im Ordner <code>python3 launcher.py</code> ausführen.<br>
+        <b>Android:</b> Termux aus F-Droid, dann <code>pkg install -y python git</code> und <code>python3 manifestbro.py</code> im entpackten Ordner.</li>
+    <li>Der Rechner sucht den Fernseher im Netzwerk und verbindet sich.</li>
+    <li><b>Am Fernseher die Pairing-Abfrage bestätigen.</b> Danach läuft die Installation durch und der
+        Homebrew Channel liegt auf dem TV.</li>
+    <li>Fernseher einmal neu starten, damit Root dauerhaft bleibt.</li>
+  </ol>
+  <p>Der Rechner muss im <b>selben Netzwerk</b> wie der Fernseher sein — der TV lädt sich die Dateien
+  während des Rootens von deinem Rechner, nicht aus dem Internet.</p>
+
+  <div class="card">
+    <h2 style="margin-top:4px">Welche Geräte?</h2>
+    <table>
+      <tr><th>webOS</th><th>Methode</th></tr>
+      <tr><td>5.3.0 – 7.5.x</td><td>manifestbro (Standard)</td></tr>
+      <tr><td>7.6.0 mit Firmware 04.60.92 und neuer, bis 11.2.0</td><td>flipperbro (wird automatisch gewählt, braucht Dev-Mode-Status am TV)</td></tr>
+      <tr><td>webOS 1, 2 und alles unter 5.3.0</td><td>nicht unterstützt</td></tr>
+    </table>
+  </div>
+
+  <div class="card warn">
+    <h2>Risiken — vorher lesen</h2>
+    <ul>
+      <li>Nicht von LG unterstützt, die <b>Garantie kann damit erlöschen</b>.</li>
+      <li>Eingriffe in System-Partitionen können den TV <b>unbrauchbar machen (Brick)</b>.</li>
+      <li>Netflix, Prime und andere DRM-Apps können danach ausfallen.</li>
+      <li>Das <b>Developer-Mode-App vorher deinstallieren</b>, sonst schlägt der Exploit fehl.</li>
+      <li>Nur am eigenen Gerät ausführen. Keine Haftung für Schäden am Fernseher.</li>
+    </ul>
+  </div>
+
+  <h2>Was dieser Server liefert</h2>
+  <p>Nur die Programmdateien des Open-Source-Projekts: den Homebrew-Channel-Installer
+  (<code>hbc.ipk</code>), <code>telnetd</code> und den <code>flipper</code>-Helfer.
+  Keine Apps, keine Streams, keine Zugangsdaten, keine Anleitung zum Umgehen von Kopierschutz.
+  Keine Cookies, kein Tracking, keine Anmeldung.</p>
+
+  <h2>Lizenzen</h2>
+  <p>manifestbro: AGPL-3.0 (slatinsky) — <a href="licenses/manifestbro-AGPL-3.0.txt">Lizenztext</a>,
+  Quellcode <a href="download/manifestbro-source.zip">als ZIP</a>.
+  Der Homebrew Channel stammt von <a href="https://github.com/webosbrew/webos-homebrew-channel">webosbrew</a>.
+  Diese Installation ist eine unveränderte Kopie mit angepasster Download-Quelle für die drei Hilfsdateien.</p>
+
+  <footer>
+    <a href="https://smartys.tech/impressum.html">Impressum</a> ·
+    <a href="https://smartys.tech/datenschutz.html">Datenschutz</a> ·
+    <a href="https://smartys.tech/agb.html">AGB</a> ·
+    <a href="https://smartys.tech/">smartys.tech</a>
+  </footer>
+
+</div>
+</body>
+</html>

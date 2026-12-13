@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG Fernseher rooten — Homebrew installieren</title>
+<style>
+  body{background:#0d0f13;color:#e6e8ea;font-family:Helvetica,Arial,sans-serif;margin:0;padding:0}
+  .box{max-width:900px;margin:0 auto;padding:26px 22px 60px}
+  h1{font-size:30px;margin:0 0 6px;color:#fff}
+  h2{font-size:22px;margin:26px 0 8px;color:#8fc4ff}
+  p,li,td{font-size:18px;line-height:1.55}
+  .sub{color:#9aa3ad;margin:0 0 18px}
+  .warn{background:#241d10;border:1px solid #5a4416;padding:14px 16px;margin:18px 0}
+  .warn h2{color:#ffb454;margin-top:0}
+  .go{background:#12365c;border:1px solid #2f6ea8;padding:18px;margin:22px 0}
+  .btn{display:inline-block;background:#2f8fe0;color:#04121f;font-weight:bold;font-size:20px;
+       padding:16px 28px;text-decoration:none;border:0;border-radius:6px}
+  .btn.off{background:#2a2f36;color:#6c7783}
+  a{color:#6fb6ff}
+  label{display:block;margin:0 0 16px;font-size:17px}
+  input[type=checkbox]{width:22px;height:22px;vertical-align:middle;margin-right:10px}
+  code{background:#1b1f26;padding:1px 5px;border-radius:3px;font-size:16px}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid #232830;color:#9aa3ad;font-size:15px}
+</style>
+</head>
+<body>
+<div class="box">
+
+  <h1>LG Fernseher rooten</h1>
+  <p class="sub">Homebrew auf deinem eigenen Fernseher. Der Exploit läuft im Browser des TVs und holt
+  alle Dateien von <b>diesem</b> Server — nichts von fremden Seiten, keine Anmeldung, keine Cookies.</p>
+
+  <h2>So läuft es</h2>
+  <p>Du öffnest diese Seite im Browser des Fernsehers und bestätigst unten die Risiken. Danach prüft
+  die Seite <b>zuerst das Gerät</b> (webOS-Version und Dev-Mode). Nur wenn der Dev-Mode <b>aus</b> ist,
+  geht es weiter zum Exploit — ist er an, kommt die Meldung „bitte Dev-Mode vorher deaktivieren".
+  Erst dann schiebst du den Regler und bestätigst die Sicherheitsabfrage am TV. Danach ist der
+  <a href="https://github.com/webosbrew/webos-homebrew-channel">webOS Homebrew Channel</a> installiert und du
+  kannst eigene Apps installieren, ohne dass der Developer-Mode nach 50 Stunden abläuft.</p>
+
+  <p><b>Developer-Mode-App:</b> kann installiert bleiben. Auf webOS 11 lief das Rooten mit
+  eingerichtetem Dev-Mode und einer bereits darüber installierten App durch. Für den
+  <a href="#fallback">manifestbro/flipperbro-Weg</a> ist ein <b>aktiver Dev-Mode sogar Voraussetzung</b> —
+  also nichts deinstallieren, nur weil hier gerootet wird.</p>
+
+  <div class="warn">
+    <h2>Risiken — bitte wirklich lesen</h2>
+    <ul>
+      <li>Nicht von LG unterstützt. Die <b>Garantie kann damit erlöschen</b>.</li>
+      <li>Eingriffe in System-Partitionen können den Fernseher <b>unbrauchbar machen (Brick)</b>.</li>
+      <li>Netflix, Amazon Prime und andere DRM-Apps können danach ausfallen.</li>
+      <li>Nur am eigenen Gerät ausführen — nicht an einem Fernseher, der dir nicht gehört.</li>
+      <li>LG kann die Lücke mit jedem Firmware-Update schließen. Wenn es nicht läuft, ist das Gerät gepatcht.</li>
+    </ul>
+  </div>
+
+  <div class="go">
+    <label><input type="checkbox" id="ok" onclick="toggle()">
+      Ich habe die Risiken gelesen und roote meinen eigenen Fernseher auf eigenes Risiko.
+      Eine Haftung für Schäden am Gerät wird nicht übernommen.</label>
+    <a class="btn off" href="#" id="go" onclick="return start();">Weiter zur Geräteprüfung</a>
+  </div>
+
+  <h2>Was hier übertragen wird</h2>
+  <p>Nur die Programmdateien des Open-Source-Projekts <b>RootMyTV</b>: die Exploit-Seiten und das
+  Installationspaket des Homebrew Channel. Keine Apps, keine Streams, keine Zugangsdaten, keine Anleitung
+  zum Umgehen von Kopierschutz.</p>
+
+  <h2 id="fallback">Wenn der Browser-Weg nicht läuft: manifestbro / flipperbro</h2>
+  <p>Bei manchen Firmwares ist die Lücke im Browser zu. Dann geht es über das Werkzeug von
+  Adam Slatinský, das zwei Methoden mitbringt und selbst die passende wählt:</p>
+  <ul>
+    <li><b>manifestbro</b> — webOS 5.3.0 bis 7.5.x. Startet eine Seite im TV-Browser, die den Rest macht.</li>
+    <li><b>flipperbro</b> — ab Firmware 04.60.92 (webOS 7.6.0) bis 11.2.0. Nötig, weil diese Firmware
+    die erste Methode gepatcht hat; würfelt die Service-Datei, bis sie als root läuft.
+    Hier ist der <b>Dev-Mode-Status am TV Pflicht</b> — Dev-Mode-App installieren, einschalten,
+    Passphrase bereithalten. Ohne Dev-Mode bricht flipperbro ab.</li>
+  </ul>
+  <p>Das Programm läuft auf einem Rechner im <b>selben Netzwerk</b> wie der Fernseher, findet ihn per
+  Netzwerksuche, du bestätigst am TV die Pairing-Abfrage (bei flipperbro zusätzlich die Dev-Mode-Passphrase),
+  danach ist der Homebrew Channel installiert.</p>
+  <p><a class="btn" href="download/manifestbro.zip" style="font-size:17px;padding:12px 20px">manifestbro herunterladen (ZIP)</a>
+  <a class="btn" href="download/manifestbro-source.zip" style="font-size:17px;padding:12px 20px;background:#2a2f36;color:#9aa3ad">Quellcode (AGPL-Pflicht)</a></p>
+  <p><small>Windows: <code>launcher-windows.bat</code> doppelklicken · Linux/macOS: <code>python3 launcher.py</code> ·
+  Android: Termux. Die drei Hilfsdateien (<code>hbc.ipk</code>, <code>telnetd</code>, <code>flipper</code>) lädt es
+  von diesem Server, nicht von GitHub.</small></p>
+
+  <h2>Dank — von wem das hier kommt</h2>
+  <p>Diese Seite ist nur eine Kopie. Die Arbeit haben andere gemacht, und ohne sie gäbe es hier nichts zu rooten:</p>
+  <p><b>RootMyTV</b> — der Exploit (MIT-Lizenz, © 2021 David Buchanan):<br>
+  <a href="https://github.com/DavidBuchanan314">DavidBuchanan314</a> ·
+  <a href="https://github.com/Informatic">Informatic</a> ·
+  <a href="https://github.com/throwaway96">throwaway96</a> ·
+  <a href="https://github.com/mdrakea">mdrakea</a> ·
+  <a href="https://github.com/julijane">julijane</a> ·
+  <a href="https://github.com/IngwiePhoenix">IngwiePhoenix</a> ·
+  <a href="https://github.com/LegendaryB">LegendaryB</a> ·
+  <a href="https://github.com/kapodamy">kapodamy</a> ·
+  <a href="https://github.com/ledoge">ledoge</a><br>
+  <small>Quelle: <a href="https://github.com/RootMyTV/RootMyTV.github.io">github.com/RootMyTV</a> ·
+  <a href="licenses/RootMyTV-MIT.txt">Lizenztext</a></small></p>
+  <p><b>webOS Homebrew Channel</b> — das Paket, das am Ende auf dem TV landet:<br>
+  <a href="https://github.com/Informatic">Informatic</a> ·
+  <a href="https://github.com/throwaway96">throwaway96</a> ·
+  <a href="https://github.com/kitsuned">kitsuned</a> ·
+  <a href="https://github.com/DavidBuchanan314">DavidBuchanan314</a> ·
+  <a href="https://github.com/zopieux">zopieux</a> ·
+  <a href="https://github.com/kopiro">kopiro</a> ·
+  <a href="https://github.com/rhinoswirl">rhinoswirl</a> ·
+  <a href="https://github.com/tuxuser">tuxuser</a> ·
+  <a href="https://github.com/stek29">stek29</a> ·
+  <a href="https://github.com/JustablockCode">JustablockCode</a><br>
+  <small>Quelle: <a href="https://github.com/webosbrew/webos-homebrew-channel">github.com/webosbrew</a></small></p>
+  <p><b>manifestbro + flipperbro</b> — der Ausweichweg für gepatchte Browser (AGPL-3.0):<br>
+  <a href="https://github.com/slatinsky">Adam Slatinský</a> — beide Methoden stammen von ihm;
+  die drei Hilfsdateien, die das Werkzeug hier lädt (<code>hbc.ipk</code>, <code>telnetd</code>, <code>flipper</code>),
+  stammen aus dem Umfeld von <a href="https://github.com/webosbrew">webosbrew</a> bzw. aus seinen Releases.<br>
+  <small>Quelle: <a href="https://github.com/slatinsky/manifestbro">github.com/slatinsky/manifestbro</a> ·
+  <a href="licenses/manifestbro-AGPL-3.0.txt">Lizenztext</a> ·
+  <a href="download/manifestbro-source.zip">Quellcode</a></small></p>
+  <p>Die Exploit-Dateien sind unverändert übernommen; eigen ist nur diese Startseite und die lokal
+  ausgelieferte Schrift. Wer sich bedanken will, tut das bitte bei den Projekten oben — dort geht der Dank hin.</p>
+
+  <footer>
+    <b>Dank an Adam Slatinský</b> für manifestbro und flipperbro —
+    <a href="https://github.com/slatinsky">github.com/slatinsky</a><br>
+    Exploit: RootMyTV (MIT) · <a href="https://github.com/RootMyTV/RootMyTV.github.io">github.com/RootMyTV</a> ·
+    Homebrew Channel: <a href="https://github.com/webosbrew/webos-homebrew-channel">github.com/webosbrew</a>
+    <div style="margin-top:12px">
+      <a href="https://smartys.tech/impressum.html">Impressum</a> ·
+      <a href="https://smartys.tech/datenschutz.html">Datenschutz</a> ·
+      <a href="https://smartys.tech/agb.html">AGB</a> ·
+      <a href="https://smartys.tech/">smartys.tech</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+function toggle(){
+  document.getElementById('go').className = document.getElementById('ok').checked ? 'btn' : 'btn off';
+}
+function start(){
+  if(!document.getElementById('ok').checked){
+    alert('Bitte zuerst die Risiken bestätigen.');
+    return false;
+  }
+  window.location.href = 'check.html';
+  return false;
+}
+</script>
+</body>
+</html>

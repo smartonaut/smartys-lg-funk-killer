@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geräteprüfung — LG Root</title>
+<style>
+  body{background:#0d0f13;color:#e6e8ea;font-family:Helvetica,Arial,sans-serif;margin:0}
+  .box{max-width:900px;margin:0 auto;padding:26px 22px 60px}
+  h1{font-size:28px;margin:0 0 6px;color:#fff}
+  h2{font-size:21px;margin:24px 0 8px;color:#8fc4ff}
+  p,li,td,th{font-size:18px;line-height:1.55}
+  .sub{color:#9aa3ad;margin:0 0 18px}
+  table{border-collapse:collapse;width:100%;margin:14px 0}
+  td,th{border-bottom:1px solid #232830;padding:8px 6px;text-align:left;font-size:17px}
+  th{color:#9aa3ad;font-weight:normal;width:42%}
+  .ok{color:#7fd98a}
+  .bad{color:#ff7b72}
+  .warn{color:#ffb454}
+  .card{background:#151a21;border:1px solid #232830;border-radius:8px;padding:16px 20px;margin:18px 0}
+  .stop{background:#2a1416;border-color:#5a2024}
+  .stop h2{color:#ff7b72;margin-top:0}
+  .good{background:#131f16;border-color:#234a2b}
+  .good h2{color:#7fd98a;margin-top:0}
+  .btn{display:inline-block;background:#2f8fe0;color:#04121f;font-weight:bold;font-size:19px;
+       padding:15px 26px;text-decoration:none;border:0;border-radius:6px;margin:6px 10px 6px 0}
+  .btn.alt{background:#2a2f36;color:#c9d2da}
+  .btn.off{background:#2a2f36;color:#6c7783}
+  a{color:#6fb6ff}
+  code{background:#1b1f26;padding:1px 5px;border-radius:3px;font-size:16px}
+  small{color:#9aa3ad}
+</style>
+</head>
+<body>
+<div class="box">
+
+  <h1>Geräteprüfung</h1>
+  <p class="sub">Bevor irgendetwas passiert: dieser Fernseher wird abgefragt. Erst danach wird
+  entschieden, welcher Weg überhaupt läuft — und ob vorher noch etwas abgeschaltet werden muss.</p>
+
+  <h2>Was am Gerät erkannt wurde</h2>
+  <table>
+    <tr><th>webOS-Version</th><td id="v-version">wird gelesen …</td></tr>
+    <tr><th>Browser</th><td id="v-browser">wird gelesen …</td></tr>
+    <tr><th>Gerät erkannt als</th><td id="v-device">…</td></tr>
+    <tr><th>Entwicklermodus (Dev-Mode)</th><td id="v-devmode">wird abgefragt …</td></tr>
+  </table>
+  <p><small>Quelle der Abfrage: <code>luna://com.webos.service.devmode/getDevMode</code>,
+  danach — falls nicht erlaubt — die App-Liste des Geräts, zuletzt deine Bestätigung.
+  Nichts davon wird gespeichert oder gesendet.</small></p>
+
+  <div id="result"></div>
+
+  <h2>Regeln, die hier gelten</h2>
+  <ul>
+    <li><b>Alte Methode (Browser-Exploit):</b> läuft nur, wenn der Dev-Mode <b>aus</b> ist.
+        Ist er aktiv, kommt hier die Meldung und es geht nicht weiter.</li>
+    <li><b>Neue Methode (manifestbro / flipperbro):</b> Dev-Mode ist <b>kein Hindernis</b> —
+        dort wird er sogar gebraucht.</li>
+  </ul>
+
+  <p><a class="btn alt" href="index.html">Zurück</a></p>
+
+  <footer style="margin-top:34px;padding-top:16px;border-top:1px solid #232830;color:#9aa3ad;font-size:15px">
+    <b>Dank an Adam Slatinský</b> für manifestbro und flipperbro —
+    <a href="https://github.com/slatinsky">github.com/slatinsky</a><br>
+    Exploit: RootMyTV (MIT) · <a href="https://github.com/RootMyTV/RootMyTV.github.io">github.com/RootMyTV</a> ·
+    Homebrew Channel: <a href="https://github.com/webosbrew/webos-homebrew-channel">github.com/webosbrew</a>
+    <div style="margin-top:12px">
+      <a href="https://smartys.tech/impressum.html">Impressum</a> ·
+      <a href="https://smartys.tech/datenschutz.html">Datenschutz</a> ·
+      <a href="https://smartys.tech/agb.html">AGB</a> ·
+      <a href="https://smartys.tech/">smartys.tech</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var DEVMODE_APP = "com.palmdts.devmode";
+  var state = { version: null, webos: false, devmode: null, devmodeSource: null, probed: false };
+
+  function $(id){ return document.getElementById(id); }
+  function set(id, text, cls){
+    var el = $(id);
+    el.innerHTML = text;
+    el.className = cls || "";
+  }
+
+  function parseVersion(){
+    var v = null;
+    try {
+      if (window.webOS && webOS.platform && webOS.platform.tvVersion) v = String(webOS.platform.tvVersion);
+    } catch(e){}
+    if (!v) {
+      var m = navigator.userAgent.match(/Web0S\/([0-9.]+)/i) || navigator.userAgent.match(/webOS[.\/]TV[\/ ]([0-9.]+)/i);
+      if (m) v = m[1];
+    }
+    return v;
+  }
+
+  function isWebOS(){
+    var ua = navigator.userAgent;
+    return !!(parseVersion() || /Web0S|webOS|WebAppManager/i.test(ua));
+  }
+
+  function versionAtLeast(v, want){
+    if (!v) return false;
+    var a = v.split("."), b = String(want).split(".");
+    for (var i=0; i<Math.max(a.length,b.length); i++){
+      var x = parseInt(a[i]||"0",10), y = parseInt(b[i]||"0",10);
+      if (isNaN(x)) x = 0;
+      if (isNaN(y)) y = 0;
+      if (x > y) return true;
+      if (x < y) return false;
+    }
+    return true;
+  }
+
+  function render(){
+    set("v-version", state.version ? state.version : (state.webos ? "unbekannt (LG webOS erkannt)" : "kein webOS"), state.webos ? "ok" : "bad");
+    set("v-browser", (navigator.userAgent.match(/Chrome\/[0-9.]+/) || ["unbekannt"])[0]);
+    set("v-device", state.webos ? "<span class='ok'>LG webOS Fernseher</span> — Prüfung möglich"
+                                : "<span class='bad'>Kein LG-Fernseher</span> — bitte diese Seite im Browser des TVs öffnen");
+    if (state.devmode === true)  set("v-devmode", "<span class='warn'>aktiv</span> <small>(" + state.devmodeSource + ")</small>");
+    if (state.devmode === false) set("v-devmode", "<span class='ok'>aus</span> <small>(" + state.devmodeSource + ")</small>");
+    if (state.devmode === null)  set("v-devmode", "<span class='warn'>nicht abfragbar</span>");
+  }
+
+  // Stufe 1: luna (braucht ACG-Recht devmode.query)
+  function askLuna(cb){
+    try {
+      if (!(window.webOS && webOS.service && webOS.service.request)) return cb(null, null);
+      var done = false;
+      var timer = setTimeout(function(){ if(!done){ done = true; cb(null, null); } }, 4000);
+      webOS.service.request("luna://com.webos.service.devmode", {
+        method: "getDevMode",
+        parameters: {},
+        onSuccess: function(res){
+          if (done) return; done = true; clearTimeout(timer);
+          if (res && typeof res.enabled === "boolean") cb(res.enabled, "luna/getDevMode");
+          else cb(null, null);
+        },
+        onFailure: function(){ if (done) return; done = true; clearTimeout(timer); cb(null, null); }
+      });
+    } catch(e){ cb(null, null); }
+  }
+
+  // Stufe 2: SSAP-Registrierung (Pairing am TV) + App-Liste
+  function askSsap(cb){
+    var host = location.hostname;
+    if (!host) return cb(null, null);
+    var ws, done = false;
+    var finish = function(val, src){
+      if (done) return; done = true;
+      try { if (ws) ws.close(); } catch(e){}
+      cb(val, src);
+    };
+    var timer = setTimeout(function(){ finish(null, null); }, 20000);
+    try {
+      ws = new WebSocket("ws://" + host + ":3000");
+    } catch(e){ clearTimeout(timer); return cb(null, null); }
+    ws.onopen = function(){
+      ws.send(JSON.stringify({ id:"reg", type:"register", payload:{
+        forcePairing:false, pairingType:"PROMPT", "client-key":"lgroot-check",
+        manifest:{ manifestVersion:1, localizedAppNames:{"":"LG Root Check"},
+                   permissions:["READ_INSTALLED_APPS"] } } }));
+    };
+    ws.onerror = function(){ clearTimeout(timer); finish(null, null); };
+    ws.onmessage = function(evt){
+      var msg; try { msg = JSON.parse(evt.data); } catch(e){ return; }
+      if (msg.type === "registered") {
+        // direkter Versuch, sonst über die App-Liste
+        ws.send(JSON.stringify({ id:"1", type:"request", uri:"ssap://com.webos.service.devmode/getDevMode", payload:{} }));
+        ws.send(JSON.stringify({ id:"2", type:"request", uri:"ssap://com.webos.applicationManager/listApps", payload:{} }));
+        return;
+      }
+      if (msg.type === "response" && msg.id === "1" && msg.payload && typeof msg.payload.enabled === "boolean") {
+        clearTimeout(timer); return finish(msg.payload.enabled, "ssap/getDevMode");
+      }
+      if (msg.type === "response" && msg.id === "2" && msg.payload && msg.payload.apps) {
+        var found = false;
+        for (var i=0;i<msg.payload.apps.length;i++){
+          if (msg.payload.apps[i].id === DEVMODE_APP) { found = true; break; }
+        }
+        clearTimeout(timer);
+        return finish(found ? true : false, found ? "Dev-Mode-App installiert" : "keine Dev-Mode-App");
+      }
+    };
+  }
+
+  function decide(){
+    var r = $("result");
+    if (!state.webos) {
+      r.innerHTML = "<div class='card stop'><h2>Kein LG-Fernseher</h2><p>Diese Prüfung läuft nur im Browser " +
+        "eines LG-webOS-Fernsehers. Am PC gibt es nichts zu rooten.</p></div>";
+      return;
+    }
+    if (state.devmode === null) {
+      r.innerHTML = "<div class='card stop'><h2>Dev-Mode nicht abfragbar</h2>" +
+        "<p>Das Gerät hat die Abfrage nicht beantwortet. Bitte am Fernseher selbst nachsehen:" +
+        " <code>Einstellungen → Netzwerk → Developer Mode</code> zeigt, ob der Modus an ist.</p>" +
+        "<p><a class='btn' href='#' onclick='return setDev(true);'>Dev-Mode ist AN</a>" +
+        "<a class='btn alt' href='#' onclick='return setDev(false);'>Dev-Mode ist AUS</a></p>" +
+        "<p><small>Die Entscheidung liegt bei dir — die Seite glaubt dir. Danach gilt dieselbe Regel:" +
+        " Dev-Mode an, alte Methode, dann kommt die Warnung.</small></p></div>";
+      return;
+    }
+    if (state.devmode === true) {
+      r.innerHTML = "<div class='card stop'><h2>Bitte Dev-Mode vorher deaktivieren und wieder kommen</h2>" +
+        "<p>Der Dev-Mode ist auf diesem Gerät <b>aktiv</b>. Für die alte Methode (Browser-Exploit) muss er" +
+        " <b>aus</b> sein — sonst bricht die Installation ab.</p>" +
+        "<p><b>So schaltest du ihn aus:</b> am TV <code>Einstellungen → Netzwerk → Developer Mode</code>" +
+        " öffnen und dort ausschalten; das Gerät startet danach neu. Danach diese Seite neu laden.</p>" +
+        "<p><a class='btn' href='check.html'>Erneut prüfen</a>" +
+        "<a class='btn alt' href='index.html'>Zurück zur Startseite</a></p>" +
+        "<p><small>Hinweis: die <b>neue</b> Methode (manifestbro / flipperbro) braucht den Dev-Mode dagegen" +
+        " — dort ist er kein Problem. Die Links dazu stehen auf der <a href='index.html#fallback'>Startseite</a>.</small></p>" +
+        "<p><small><b>Die Entscheidung liegt bei dir:</b> wenn du weißt, was du tust, kannst du es trotzdem" +
+        " versuchen — <a href='stage1.html'>trotzdem fortfahren (auf eigenes Risiko)</a>.</small></p></div>";
+      return;
+    }
+    // Dev-Mode aus
+    var modern = versionAtLeast(state.version, 7);
+    r.innerHTML = "<div class='card good'><h2>Startklar — keine Sperre erkannt</h2>" +
+      "<p>Dev-Mode ist aus, es steht nichts im Weg.</p>" +
+      "<p>" + (modern ? "<small>Erkannte Version 7 oder höher: falls der Exploit mit einem Fehler abbricht, ist" +
+        " die Browser-Lücke gepatcht — dann den Weg über manifestbro/flipperbro nutzen.</small>" : "") + "</p>" +
+      "<p><a class='btn' href='stage1.html'>Weiter zum Exploit</a></p></div>";
+  }
+
+  window.setDev = function(v){
+    state.devmode = v; state.devmodeSource = "Bestätigung am TV";
+    render(); decide(); return false;
+  };
+
+  // Ablauf
+  state.webos = isWebOS();
+  state.version = parseVersion();
+  render();
+  if (!state.webos) { decide(); return; }
+
+  askLuna(function(enabled, src){
+    if (enabled !== null){
+      state.devmode = enabled; state.devmodeSource = src; render(); decide(); return;
+    }
+    // luna nicht erlaubt -> dem Nutzer sagen, dass ein Pairing-Prompt kommt
+    set("v-devmode", "luna nicht erlaubt — Gerät anfragen (Pairing-Bestätigung am TV) …");
+    askSsap(function(enabled2, src2){
+      state.devmode = enabled2; state.devmodeSource = src2;
+      render(); decide();
+    });
+  });
+})();
+</script>
+</body>
+</html>

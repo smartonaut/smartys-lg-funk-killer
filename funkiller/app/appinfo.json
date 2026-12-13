@@ -1,0 +1,12 @@
+{
+  "id": "com.smartys.funkiller",
+  "version": "0.1.4",
+  "vendor": "Smartys",
+  "type": "web",
+  "main": "index.html",
+  "title": "Smartys LG Funk Killer",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "supportTouchMode": "virtual"
+}

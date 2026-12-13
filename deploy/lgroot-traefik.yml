@@ -1,0 +1,26 @@
+http:
+  routers:
+    lgroot:
+      rule: "Host(`rootmylg.smartys.tech`)"
+      entryPoints:
+        - "websecure"
+      service: lgroot
+      middlewares:
+        - "sec-headers-lgroot"
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    lgroot:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:8119"
+
+  middlewares:
+    sec-headers-lgroot:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        frameDeny: true
+        contentTypeNosniff: true
+        referrerPolicy: "same-origin"

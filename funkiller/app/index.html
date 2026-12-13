@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Smartys LG Funk Killer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b0e14; color: #e8eefc; height: 100vh; overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header { padding: 34px 48px 18px; }
+  h1 { font-size: 40px; font-weight: 800; letter-spacing: -.5px; }
+  h1 span { color: #ffc94d; }
+  .sub { color: #8fa3c8; font-size: 19px; margin-top: 6px; }
+
+  main { flex: 1; display: flex; gap: 28px; padding: 10px 48px 0; min-height: 0; }
+
+  .panel { background: #11172a; border: 1px solid #232c42; border-radius: 14px; padding: 24px 26px; }
+  .left { width: 46%; display: flex; flex-direction: column; gap: 18px; }
+  .right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .state { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 700; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: #6b7a99; flex: 0 0 auto; }
+  .dot.on  { background: #4ade80; box-shadow: 0 0 14px #4ade8099; }
+  .dot.off { background: #ff7b72; box-shadow: 0 0 14px #ff7b7299; }
+  .dot.unk { background: #ffc94d; }
+
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: 17px; color: #8fa3c8; }
+  .facts b { color: #e8eefc; font-weight: 600; }
+
+  .buttons { display: flex; flex-direction: column; gap: 12px; }
+  button {
+    font: inherit; font-size: 21px; font-weight: 700; cursor: pointer;
+    background: #1a2233; color: #e8eefc; border: 2px solid #2b3448; border-radius: 12px;
+    padding: 16px 22px; text-align: left; outline: none;
+  }
+  button.primary { background: #ffc94d; color: #1a1200; border-color: #ffc94d; }
+  button:focus { border-color: #6fb6ff; box-shadow: 0 0 0 4px #6fb6ff33; }
+  button[disabled] { opacity: .45; }
+
+  .log { flex: 1; overflow: auto; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+         font-size: 15px; line-height: 1.55; color: #b9c6dd; white-space: pre-wrap; min-height: 0; }
+  .log .cmd { color: #6fb6ff; }
+  .log .err { color: #ff7b72; }
+  .log h2 { font-size: 18px; color: #8fa3c8; font-weight: 600; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Smartys <span>LG Funk Killer</span></h1>
+    <div class="sub">Schaltet die Datenfunk-Strecken deines LG-Fernsehers ab — Werbung, ACR-Erkennung, Telemetrie.</div>
+  </header>
+
+  <main>
+    <div class="left">
+      <div class="panel">
+        <div class="state"><span class="dot unk" id="dot"></span><span id="stateText">Prüfe …</span></div>
+        <div class="facts" style="margin-top:16px">
+          <span>Blockierte Domains</span><b id="fCount">–</b>
+          <span>Boot-Hook</span><b id="fHook">–</b>
+          <span>Root-Zugriff</span><b id="fRoot">–</b>
+          <span>Zuletzt</span><b id="fLast">–</b>
+        </div>
+      </div>
+
+      <div class="panel buttons">
+        <button class="primary" id="btnOn">Funk abschalten</button>
+        <button id="btnOff">Wieder einschalten</button>
+        <button id="btnUpdate">Domain-Liste aktualisieren</button>
+        <button id="btnStatus">Status neu prüfen</button>
+        <button id="btnQuit">Beenden (Zurück)</button>
+      </div>
+    </div>
+
+    <div class="panel right">
+      <div class="log" id="log"><h2>Protokoll</h2></div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
