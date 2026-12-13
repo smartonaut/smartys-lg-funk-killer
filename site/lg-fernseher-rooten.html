@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LG Fernseher rooten — Anleitung für webOS 4 bis 11.2 (Browser-Methode)</title>
+<meta name="description" content="Schritt-für-Schritt-Anleitung: LG-Fernseher mit webOS rooten, direkt im Browser des TVs, ohne PC im Netzwerk. Mit Versionstabelle, Vorbereitung, Fehlerbehebung und was danach möglich ist.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://rootmylg.smartys.tech/lg-fernseher-rooten.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LG Fernseher rooten — Anleitung für webOS 4 bis 11.2">
+<meta property="og:description" content="Rooten im Browser des Fernsehers, ohne Rechner im TV-Netz. Versionstabelle, Vorbereitung, Ablauf, Fehlerbehebung.">
+<meta property="og:url" content="https://rootmylg.smartys.tech/lg-fernseher-rooten.html">
+<style>
+  body{background:#0d0f13;color:#e6e8ea;font-family:Helvetica,Arial,sans-serif;margin:0;padding:0}
+  .box{max-width:900px;margin:0 auto;padding:26px 22px 60px}
+  h1{font-size:30px;margin:0 0 6px;color:#fff}
+  h2{font-size:22px;margin:28px 0 8px;color:#8fc4ff}
+  h3{font-size:19px;margin:18px 0 6px;color:#cfe0ff}
+  p,li,td,th{font-size:18px;line-height:1.55}
+  .sub{color:#9aa3ad;margin:0 0 18px}
+  .warn{background:#241d10;border:1px solid #5a4416;padding:14px 16px;margin:18px 0}
+  .warn h2{color:#ffb454;margin-top:0}
+  .go{background:#12365c;border:1px solid #2f6ea8;padding:18px;margin:22px 0}
+  .btn{display:inline-block;background:#2f8fe0;color:#04121f;font-weight:bold;font-size:20px;
+       padding:16px 28px;text-decoration:none;border:0;border-radius:6px}
+  .btn.alt{background:#2a2f36;color:#c9d1d9}
+  a{color:#6fb6ff}
+  code{background:#1b1f26;padding:1px 5px;border-radius:3px;font-size:16px}
+  table{width:100%;border-collapse:collapse;margin:14px 0}
+  td,th{border-bottom:1px solid #232830;padding:8px 6px;text-align:left;vertical-align:top}
+  th{color:#9aa3ad;font-weight:normal;font-size:16px}
+  ol li,ul li{margin:6px 0}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid #232830;color:#9aa3ad;font-size:15px}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Muss ich den Fernseher auf Werkseinstellungen zurücksetzen?",
+     "acceptedAnswer":{"@type":"Answer","text":"Nein. Ein Reset entfernt den Root nicht zuverlässig und ändert die Firmware nicht — und die entscheidet, ob die Lücke offen ist. Der Weg läuft auf dem eingerichteten Gerät."}},
+    {"@type":"Question","name":"Brauche ich einen PC im selben Netzwerk?",
+     "acceptedAnswer":{"@type":"Answer","text":"Nein. Diese Methode läuft vollständig im Browser des Fernsehers. Der Server liefert nur die Dateien aus; alles Weitere passiert auf dem Gerät."}},
+    {"@type":"Question","name":"Was passiert, wenn der Exploit nicht durchläuft?",
+     "acceptedAnswer":{"@type":"Answer","text":"In aller Regel nichts. Die Seite bleibt stehen oder meldet einen Fehler. Läuft der Exploit nicht, ist der Firmware-Stand sehr wahrscheinlich gepatcht — ein Reset hilft dann nicht."}},
+    {"@type":"Question","name":"Bleibt der Root nach einem Neustart erhalten?",
+     "acceptedAnswer":{"@type":"Answer","text":"Ja. Der Homebrew Channel legt ein Startskript an, das bei jedem Boot läuft. Zusätzlich lässt sich ein Sperrhaken für Firmware-Updates setzen, damit die Lücke nicht zugemacht wird."}},
+    {"@type":"Question","name":"Kann ich das rückgängig machen?",
+     "acceptedAnswer":{"@type":"Answer","text":"Den Homebrew Channel kann man deinstallieren, das Startskript entfernen und die hosts-Blockade abschalten. Ein sauberer Rückbau auf Auslieferungszustand ist aber nicht garantiert — deshalb nur an einem Gerät machen, dessen Verlust verschmerzbar ist."}}
+  ]
+}
+</script>
+</head>
+<body>
+<div class="box">
+
+  <h1>LG Fernseher rooten — Anleitung für webOS 4 bis 11.2</h1>
+  <p class="sub">Browser-Methode: kein PC im TV-Netz, kein Kabel, keine Software auf dem Rechner. Der Fernseher holt sich alles selbst.</p>
+
+  <p>Wer einen LG-Fernseher rootet, bekommt lokalen Root-Zugriff auf webOS: eigene Programme
+  installieren, Werbung und Telemetrie abschalten, den Startbildschirm ersetzen. Der Weg über den
+  Browser ist der bequemste, weil der Exploit im Browser des Fernsehers läuft — der TV verbindet sich
+  selbst, nachdem du die Risiken bestätigt hast.</p>
+
+  <h2>Was Root auf einem LG-TV bringt</h2>
+  <ul>
+    <li><b>Homebrew Channel</b> — ein App-Installer, der nicht nach 50 Stunden abläuft wie der Developer Mode.</li>
+    <li><b>Eigene Apps</b> — alles, was als webOS-Paket gebaut ist, ohne Store.</li>
+    <li><b>Werbung und Telemetrie abschalten</b> — siehe <a href="werbung-abschalten.html">der eigene Weg dafür</a>.</li>
+    <li><b>Startskripte</b> — eigene Hooks bei jedem Boot, z.&nbsp;B. für eine hosts-Blockade.</li>
+  </ul>
+
+  <h2>Welche Geräte gehen</h2>
+  <table>
+    <tr><th>Stand</th><th>Bedeutung</th></tr>
+    <tr><td><b>webOS 11.2</b></td><td>auf einem LG von 2026 hier durchgelaufen — dieser Weg ist erprobt</td></tr>
+    <tr><td><b>webOS 4.0 – 6.x</b></td><td>die klassischen RootMyTV-Versionen; galten lange als offen</td></tr>
+    <tr><td><b>neuere Firmware derselben Version</b></td><td>kann gepatcht sein. Wenn der Exploit nicht durchläuft, ist das die wahrscheinlichste Erklärung</td></tr>
+    <tr><td><b>webOS 3.x und älter</b></td><td>nicht Teil dieser Anleitung</td></tr>
+  </table>
+  <p><small>Ehrlich: eine verbindliche Liste „Version X geht, Version Y nicht" gibt es nicht, weil LG
+  innerhalb einer Version nachpatcht. Der Gerätetest vor dem Start zeigt dir, was dein Gerät meldet.</small></p>
+
+  <div class="warn">
+    <h2>Vorher wissen</h2>
+    <ul>
+      <li><b>Garantie:</b> LG unterstützt das nicht. Die Garantie kann damit erlöschen.</li>
+      <li><b>Brick-Risiko:</b> Eingriffe am System können den Fernseher unbrauchbar machen.</li>
+      <li><b>DRM-Apps:</b> Netflix, Prime und andere können nach einem Root ausfallen.</li>
+      <li><b>Firmware-Updates:</b> gehen danach nicht mehr — gewollt, denn Updates schließen die Lücke.</li>
+      <li><b>Nur dein Gerät:</b> nicht an einem Fernseher, der dir nicht gehört.</li>
+    </ul>
+  </div>
+
+  <h2>Vorbereitung</h2>
+  <ol>
+    <li>Fernseher im WLAN oder LAN, Internet funktioniert (Browser lädt eine normale Seite).</li>
+    <li><b>Developer Mode aus</b>, wenn du die klassische Browser-Methode nutzt. Ist er an, meldet die Seite das und du musst ihn erst deaktivieren (<code>Einstellungen → Netzwerk → Developer Mode</code>, Gerät startet neu).</li>
+    <li>Eine bereits installierte Developer-Mode-App darf liegen bleiben — sie stört nicht.</li>
+    <li><b>Kein Werksreset nötig.</b> Er ändert die Firmware nicht und macht nichts wahrscheinlicher.</li>
+  </ol>
+
+  <h2>Der Ablauf</h2>
+  <ol>
+    <li><b>Seite im Browser des Fernsehers öffnen</b> — nicht am PC. Adressleiste im TV-Browser, Domain eingeben.</li>
+    <li><b>Risiken bestätigen</b> — Haken setzen, dann „Weiter zur Geräteprüfung".</li>
+    <li><b>Geräteprüfung</b> — die Seite liest webOS-Version und Developer-Mode. Ist der Dev-Mode an, kommt die Warnung; sonst geht es weiter.</li>
+    <li><b>Stage 1</b> — der Exploit setzt an, du schiebst den Regler und bestätigst die Sicherheitsabfrage am Bildschirm.</li>
+    <li><b>Stage 2</b> — die Seite lädt das Installationspaket des Homebrew Channel auf das Gerät. Danach startet der Fernseher nach ein paar Sekunden neu.</li>
+    <li><b>Nach dem Neustart</b> — der Homebrew Channel liegt im Launcher. Beim ersten Start richtet er seine Startskripte ein.</li>
+  </ol>
+
+  <div class="go">
+    <p><b>Optional im selben Durchlauf:</b> die App <b>Funk Killer</b> mitinstallieren. Dann ist die
+    Werbe- und Telemetrie-Blockade gleich mit drin, statt sie später nachzuziehen.</p>
+    <p><a class="btn" href="index.html">Zur Startseite mit Geräteprüfung</a>
+    <a class="btn alt" href="werbung-abschalten.html">Was die Blockade macht</a></p>
+  </div>
+
+  <h2>Danach: dafür sorgen, dass es bleibt</h2>
+  <p>Der Homebrew Channel legt <code>/var/lib/webosbrew/startup.sh</code> an, das bei jedem Start läuft
+  und alles in <code>/var/lib/webosbrew/init.d/</code> ausführt. Dorthin gehören eigene Hooks — zum
+  Beispiel die hosts-Blockade. Zusätzlich sinnvoll:</p>
+  <ul>
+    <li><b>Update-Sperre</b>: <code>/var/luna/preferences/webosbrew_block_updates</code> setzen, damit LG keine neue Firmware einspielt, die die Lücke schließt.</li>
+    <li><b>Dev-Mode-Flag</b> als Verzeichnis statt Datei — Dateien werden beim Herunterfahren entfernt, Verzeichnisse bleiben.</li>
+    <li><b>Sicherung</b> von <code>/var/lib/webosbrew</code>, der Homebrew-Channel-App und der eigenen Skripte, damit ein Verlust reparabel ist.</li>
+  </ul>
+
+  <h2>Wenn etwas nicht läuft</h2>
+  <table>
+    <tr><th>Was du siehst</th><th>Was es bedeutet</th><th>Was hilft</th></tr>
+    <tr><td>Seite lädt nicht</td><td>DNS, Zertifikat oder falsche Adresse</td><td>andere Seite im TV-Browser testen; Adresse exakt eingeben; Datum/Uhrzeit am TV prüfen</td></tr>
+    <tr><td>„Bitte Dev-Mode vorher deaktivieren"</td><td>Dev-Mode ist an, die alte Methode braucht ihn aus</td><td>Dev-Mode abschalten, Gerät startet neu, Seite neu laden</td></tr>
+    <tr><td>Exploit bricht ab, nichts passiert</td><td>Firmware ist sehr wahrscheinlich gepatcht</td><td>nichts erzwingen; neuer Weg (manifestbro/flipperbro) oder anderes Gerät</td></tr>
+    <tr><td>Nach dem Neustart kein Homebrew Channel</td><td>Installation wurde nicht abgeschlossen</td><td>Vorgang wiederholen; Netzwerkverbindung prüfen</td></tr>
+    <tr><td>Netflix/Prime startet nicht mehr</td><td>DRM prüft den Gerätezustand</td><td>das ist ein bekanntes Risiko, kein Fehler dieser Seite</td></tr>
+  </table>
+
+  <h2>Häufige Fragen</h2>
+  <h3>Muss ich auf Werkseinstellungen zurücksetzen?</h3>
+  <p>Nein. Ein Reset entfernt den Root nicht zuverlässig und ändert die Firmware nicht — und genau die
+  entscheidet, ob die Lücke offen ist.</p>
+  <h3>Brauche ich einen PC im selben Netzwerk?</h3>
+  <p>Für diese Methode nicht. Der Server liefert nur die Dateien; der Fernseher arbeitet selbst.
+  Andere Root-Wege brauchen dagegen einen Rechner im TV-Netz.</p>
+  <h3>Was passiert, wenn der Exploit nicht durchläuft?</h3>
+  <p>In aller Regel nichts. Die Seite bleibt stehen oder meldet einen Fehler. Ein Reset hilft dann nicht.</p>
+  <h3>Bleibt der Root erhalten?</h3>
+  <p>Ja, über das Startskript des Homebrew Channels. Mit gesetzter Update-Sperre auch über längere Zeit.</p>
+  <h3>Kann ich das rückgängig machen?</h3>
+  <p>Homebrew Channel deinstallieren, Startskript entfernen, Blockade abschalten — ein sauberer
+  Rückbau auf Auslieferungszustand ist aber nicht garantiert.</p>
+
+  <footer>
+    Werkzeuge von Dritten, hier nur bereitgestellt: RootMyTV (MIT, © David Buchanan) ·
+    manifestbro (AGPL-3.0, © Adam Slatinský) · webOS Homebrew Channel ·
+    <a href="index.html">Startseite</a> ·
+    <a href="werbung-abschalten.html">Werbung abschalten</a> ·
+    <a href="https://github.com/smartonaut/smartys-lg-funk-killer">GitHub</a> ·
+    <a href="https://smartys.tech/impressum.html">Impressum</a> ·
+    <a href="https://smartys.tech/agb.html">AGB</a>
+  </footer>
+
+</div>
+</body>
+</html>
